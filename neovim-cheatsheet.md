@@ -2,6 +2,8 @@
 
 **Leader key: `SPACE`**
 
+> When in doubt, check the full config at `~/.config/nvim/init.vim`
+
 ---
 
 ### Maintenance & Health
@@ -174,6 +176,44 @@
 
 ---
 
+### Terminal Mode
+
+| Mapping | Description |
+|---------|-------------|
+| `<Esc>` | Exit terminal mode (return to normal mode) |
+
+---
+
+### Commenting (tComment)
+
+| Mapping | Description |
+|---------|-------------|
+| `gcc` | Toggle comment on current line |
+| `gc` + motion | Toggle comment on motion (e.g., `gcap` for paragraph) |
+
+---
+
+### Surround (vim-surround)
+
+| Mapping | Description |
+|---------|-------------|
+| `cs"'` | Change surrounding `"` to `'` |
+| `ds"` | Delete surrounding `"` |
+| `ysiw"` | Surround word with `"` |
+| `yss"` | Surround entire line with `"` |
+
+---
+
+### Elixir Navigation (vim-projectionist)
+
+| Mapping | Description |
+|---------|-------------|
+| `:A` | Go to alternate file (test <-> implementation) |
+| `:AV` | Alternate file in vertical split |
+| `:AS` | Alternate file in horizontal split |
+
+---
+
 ### Key Settings to Remember
 
 - **Auto-save** is enabled
@@ -183,3 +223,5 @@
 - **Theme**: Everforest (dark)
 - **Arrow keys** are disabled (use hjkl!)
 - **Clipboard** syncs with system
+- **Mouse** is fully enabled
+- **Live substitute preview**: Changes show in real-time when using `:%s/`
