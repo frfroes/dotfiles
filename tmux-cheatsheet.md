@@ -22,8 +22,8 @@ Your prefix is **`Ctrl+e`** (not the default `Ctrl+b`)
 | `prefix c` | New window (in current path) |
 | `prefix &` | Kill window |
 | `prefix ,` | Rename window |
-| `prefix n` | Next window |
-| `prefix p` | Previous window |
+| `prefix Right` | Next window |
+| `prefix Left` | Previous window |
 | `prefix 1-9` | Go to window # |
 
 ---
