@@ -138,7 +138,18 @@
 | `:Scd` | Show hunk diff |
 | `:Sfd` | Show full file diff |
 | `:Git` or `:G` | Git commands via fugitive |
+
+---
+
+### GitHub Integration (open-browser-github)
+
+| Command | Description |
+|---------|-------------|
 | `:OpenGithubFile` | Open current file on GitHub |
+| `:'<,'>OpenGithubFile` | Open with selected lines highlighted (visual mode) |
+| `:OpenGithubFile!` | Copy GitHub URL to clipboard instead of opening |
+| `:OpenGithubProject` | Open the repository page |
+| `:OpenGithubPullReq` | Open PR page for current branch |
 
 ---
 
