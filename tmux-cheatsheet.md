@@ -20,7 +20,8 @@ Your prefix is **`Ctrl+e`** (not the default `Ctrl+b`)
 | Binding | Description |
 |---------|-------------|
 | `prefix c` | New window (in current path) |
-| `prefix &` | Kill window |
+| `prefix q` | Kill pane |
+| `prefix Q` | Kill window |
 | `prefix ,` | Rename window |
 | `prefix Right` | Next window |
 | `prefix Left` | Previous window |
@@ -41,7 +42,6 @@ Your prefix is **`Ctrl+e`** (not the default `Ctrl+b`)
 | `prefix m` | Join next window as pane |
 | `prefix M` | Choose window to join as pane |
 | `prefix C-a` | Toggle last pane |
-| `prefix x` | Kill pane |
 
 ---
 
