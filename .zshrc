@@ -175,7 +175,17 @@ alias gpull="git pull origin HEAD"
 alias gc="git checkout"
 alias gcn="git checkout -b"
 
-# Claude 
+gtree() {
+  local repo=$(basename "$(git rev-parse --show-toplevel)")
+  case "$1" in
+    add)        git worktree add "../${repo}-${2}" "${2}" 2>/dev/null || git worktree add "../${repo}-${2}" -b "$2" ;;
+    rm|remove)  git worktree remove "../${repo}-${2}" ;;
+    ls|list)    git worktree list ;;
+    *)          git worktree "$@" ;;
+  esac
+}
+
+# Claude
 
 alias yolo='claude --dangerously-skip-permissions'
 
