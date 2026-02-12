@@ -186,7 +186,7 @@ gtree() {
       ;;
     rm|remove)
       local removing=$(cd "$target" 2>/dev/null && pwd)
-      git worktree remove "$target"
+      git worktree remove "$target" ${3:+--force}
       [[ "$PWD" == "$removing"* ]] && cd "$main_wt"
       ;;
     ls|list)    git worktree list ;;
