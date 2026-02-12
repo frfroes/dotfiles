@@ -1,11 +1,9 @@
 #!/bin/sh
 
-# Only run on macOS
 if [ "$(uname -s)" != "Darwin" ]; then
   exit 0
 fi
 
-# Check if Claude command is available
 if ! command -v claude &> /dev/null; then
     echo "⚠️  claude command not found in PATH"
     echo "Adding Claude to PATH..."
@@ -14,34 +12,35 @@ fi
 
 echo "› setting up claude configuration..."
 
-# Define paths
-CLAUDE_ROOT_DIR="$HOME/.claude"
-CLAUDE_AGENT_DIR="$HOME/.claude/agents"
-CLAUDE_COMMANDS_DIR="$HOME/.claude/commands"
-DOTFILES_DIR="$HOME/.dotfiles/claude"
+CLAUDE_DIR="$HOME/.claude"
+DOTFILES_DIR="$HOME/Projects/dotfiles/claude"
 
-# Create Claude root directory if it doesn't exist
-mkdir -p "$CLAUDE_ROOT_DIR"
+mkdir -p "$CLAUDE_DIR"
 
-# Create directories in dotfiles if they don't exist
-mkdir -p "$DOTFILES_DIR/agents"
-mkdir -p "$DOTFILES_DIR/commands"
+# Symlink CLAUDE.md
+[ -f "$CLAUDE_DIR/CLAUDE.md" ] && rm "$CLAUDE_DIR/CLAUDE.md"
+[ -L "$CLAUDE_DIR/CLAUDE.md" ] && rm "$CLAUDE_DIR/CLAUDE.md"
+ln -s "$DOTFILES_DIR/CLAUDE.md" "$CLAUDE_DIR/CLAUDE.md"
 
-# Remove existing files/links
-[ -d "$CLAUDE_AGENT_DIR" ] && rm -rf "$CLAUDE_AGENT_DIR"
-[ -L "$CLAUDE_AGENT_DIR" ] && rm "$CLAUDE_AGENT_DIR"
-[ -d "$CLAUDE_COMMANDS_DIR" ] && rm -rf "$CLAUDE_COMMANDS_DIR"
-[ -L "$CLAUDE_COMMANDS_DIR" ] && rm "$CLAUDE_COMMANDS_DIR"
+# Symlink settings.json (permissions, hooks, plugins)
+[ -f "$CLAUDE_DIR/settings.json" ] && rm "$CLAUDE_DIR/settings.json"
+[ -L "$CLAUDE_DIR/settings.json" ] && rm "$CLAUDE_DIR/settings.json"
+ln -s "$DOTFILES_DIR/settings.json" "$CLAUDE_DIR/settings.json"
 
-# Create symlinks
-ln -s "$DOTFILES_DIR/agents" "$CLAUDE_AGENT_DIR"
-ln -s "$DOTFILES_DIR/commands" "$CLAUDE_COMMANDS_DIR"
+# Symlink skills (custom skills like commit)
+[ -d "$CLAUDE_DIR/skills" ] && rm -rf "$CLAUDE_DIR/skills"
+[ -L "$CLAUDE_DIR/skills" ] && rm "$CLAUDE_DIR/skills"
+ln -s "$DOTFILES_DIR/skills" "$CLAUDE_DIR/skills"
+
+# Symlink agents
+[ -d "$CLAUDE_DIR/agents" ] && rm -rf "$CLAUDE_DIR/agents"
+[ -L "$CLAUDE_DIR/agents" ] && rm "$CLAUDE_DIR/agents"
+ln -s "$DOTFILES_DIR/agents" "$CLAUDE_DIR/agents"
 
 echo "✓ claude symlinks created"
 
-# Add MCP integrations
+# MCP servers
 claude mcp add -s user playwright -- npx -y @playwright/mcp@latest
 
 echo ""
 echo "✅ Installation complete!"
-echo "You can start Claude by running 'claude' in your terminal."
