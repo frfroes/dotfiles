@@ -150,6 +150,7 @@ eval "$(jump shell)"
 
 G='| grep'
 RG='| rg'
+arg() { rg "$@" "$(pwd)"; }
 
 # Kubernates
 
