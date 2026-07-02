@@ -170,6 +170,16 @@
 
 ---
 
+### Markdown Preview (glow)
+
+| Mapping | Description |
+|---------|-------------|
+| `<leader>mp` | Preview current markdown file with glow in floating window |
+
+> Inside the preview: scroll with `j`/`k`, close with `q` or `Esc`
+
+---
+
 ### Quick Notes
 
 | Mapping | Description |

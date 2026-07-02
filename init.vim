@@ -597,6 +597,40 @@ map <Leader>vz :call VimuxZoomRunner()<CR>
 map <Leader>vo :call VimuxOpenRunner()<CR>
 
 """""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
+" => Markdown preview (glow)
+"""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
+lua << EOF
+  vim.keymap.set("n", "<leader>mp", function()
+    local file = vim.api.nvim_buf_get_name(0)
+    if file == "" then return end
+
+    local buf = vim.api.nvim_create_buf(false, true)
+    local width = math.floor(vim.o.columns * 0.8)
+    local height = math.floor(vim.o.lines * 0.8)
+
+    local win = vim.api.nvim_open_win(buf, true, {
+      relative = "editor",
+      width = width,
+      height = height,
+      col = math.floor((vim.o.columns - width) / 2),
+      row = math.floor((vim.o.lines - height) / 2),
+      style = "minimal",
+      border = "rounded",
+    })
+
+    vim.fn.termopen("glow -p " .. vim.fn.shellescape(file))
+    vim.cmd("startinsert")
+
+    vim.keymap.set("t", "q", function()
+      vim.api.nvim_win_close(win, true)
+    end, { buffer = buf })
+    vim.keymap.set("t", "<Esc>", function()
+      vim.api.nvim_win_close(win, true)
+    end, { buffer = buf })
+  end, { desc = "Preview markdown with glow" })
+EOF
+
+"""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
 " => Misc
 """""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
 " Remove the Windows ^M - when the encodings gets messed up
