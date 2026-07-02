@@ -199,5 +199,9 @@ gtree() {
 
 alias yolo='claude --dangerously-skip-permissions'
 
+# Caffeinate
+
+alias workey-workey='caffeinate -i -t 36000'
+
 
 
