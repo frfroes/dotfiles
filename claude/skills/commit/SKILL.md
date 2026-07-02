@@ -54,4 +54,4 @@ Fixes <SENTRY_SHORT_ID> (if applicable)
 4. Check branch name for BHW-XXXX pattern
 5. Stage relevant files (prefer specific files over `git add -A`)
 6. Draft commit message following the format above
-7. **Wait for user approval before committing**
+7. Create the commit (do not ask for confirmation)
