@@ -39,7 +39,7 @@
     ],
     "defaultMode": "auto"
   },
-  "model": "claude-fable-5[1m]",
+  "model": "opus[1m]",
   "hooks": {
     "SessionStart": [
       {
@@ -150,6 +150,11 @@
       }
     ]
   },
+  "statusLine": {
+    "type": "command",
+    "command": "~/.claude/statusline.sh",
+    "padding": 0
+  },
   "enabledPlugins": {
     "ralph-loop@claude-plugins-official": false,
     "slack@claude-plugins-official": true,
@@ -157,7 +162,11 @@
     "figma@claude-plugins-official": true,
     "pixel-perfect-web-ui-builder@fresha-tools": true,
     "frontend-design@claude-plugins-official": true,
-    "grpc-relay@fresha-tools": true
+    "grpc-relay@fresha-tools": true,
+    "sentry-cli@claude-plugins-official": true,
+    "sentry@claude-plugins-official": true,
+    "engineer-token-usage@fresha-tools": true,
+    "fresha-artifacts@fresha-tools": true
   },
   "extraKnownMarketplaces": {
     "fresha-tools": {
@@ -169,6 +178,8 @@
     }
   },
   "effortLevel": "medium",
+  "advisorModel": "opus",
+  "autoUpdatesChannel": "latest",
   "autoDreamEnabled": true,
   "skipDangerousModePermissionPrompt": true,
   "autoCompactEnabled": false,

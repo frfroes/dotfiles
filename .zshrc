@@ -142,6 +142,9 @@ fi
 
 export PATH=~/.asdf/shims:$PATH
 
+# Claude Code (native install) — must come after asdf shims
+export PATH=$HOME/.local/bin:$PATH
+
 # Jump
 
 eval "$(jump shell)"
