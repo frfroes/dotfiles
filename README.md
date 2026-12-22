@@ -39,6 +39,13 @@ Set up fonts:
 
 
 
+##### Profile
+Fonts, colours and key mappings (including `⌥V` for Claude Code dictation) are in `iterm2/profile.json`. Install the fonts above first, then:
+```bash
+sh iterm2/install.sh
+```
+Go to `Iterm2 -> Settings -> Profiles`, select `Dotfiles`, then `Other Actions -> Set as Default`.
+
 ### Oh My ZSH 
 Install [Oh My ZSH](https://github.com/ohmyzsh/ohmyzsh)
 

@@ -183,5 +183,11 @@
   "autoDreamEnabled": true,
   "skipDangerousModePermissionPrompt": true,
   "autoCompactEnabled": false,
-  "skipAutoPermissionPrompt": true
+  "skipAutoPermissionPrompt": true,
+  "voice": {
+    "enabled": true,
+    "mode": "hold",
+    "autoSubmit": true
+  },
+  "voiceEnabled": true
 }

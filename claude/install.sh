@@ -27,6 +27,9 @@ ln -s "$DOTFILES_DIR/CLAUDE.md" "$CLAUDE_DIR/CLAUDE.md"
 [ -L "$CLAUDE_DIR/settings.json" ] && rm "$CLAUDE_DIR/settings.json"
 ln -s "$DOTFILES_DIR/settings.json" "$CLAUDE_DIR/settings.json"
 
+rm -f "$CLAUDE_DIR/keybindings.json"
+ln -s "$DOTFILES_DIR/keybindings.json" "$CLAUDE_DIR/keybindings.json"
+
 # Symlink skills (custom skills like commit)
 [ -d "$CLAUDE_DIR/skills" ] && rm -rf "$CLAUDE_DIR/skills"
 [ -L "$CLAUDE_DIR/skills" ] && rm "$CLAUDE_DIR/skills"
