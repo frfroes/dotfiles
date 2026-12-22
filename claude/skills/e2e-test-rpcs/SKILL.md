@@ -1,7 +1,7 @@
 ---
 user-invocable: true
 name: e2e-test-rpcs
-description: "End-to-end / smoke test a Fresha service's gRPC RPCs against a live environment (production or staging) by calling them over the wire through the houston gRPC relay bastion, then verifying the result against the real DB. Use when asked to e2e-test, smoke-test, or 'actually call' a service's RPCs in prod/staging, validate a deployed gRPC endpoint, or confirm a contract change works on real infrastructure. Trigger on phrases like 'e2e test the RPCs', 'test in prod', 'call the RPC on production', 'smoke test the gRPC service', 'verify against real DB'."
+description: "End-to-end / smoke test a Fresha service's gRPC RPCs against production by calling them over the wire through the houston gRPC relay bastion, then verifying the result against the real DB. Use when asked to e2e-test, smoke-test, or 'actually call' a service's RPCs in prod, validate a deployed gRPC endpoint, or confirm a contract change works on real infrastructure. Trigger on phrases like 'e2e test the RPCs', 'test in prod', 'call the RPC on production', 'smoke test the gRPC service', 'verify against real DB'."
 ---
 
 # E2E-test gRPC RPCs via the houston bastion
@@ -29,7 +29,7 @@ houston proto invoke-rpc <service-match> <Method> --env production --data '<json
 ```
 
 - `<service-match>` matches app/display/full proto name (case-insensitive). If it errors `ambiguous service`, use the specific service name (e.g. `WebsiteBuilderBackendService`, not `website_builder_backend`).
-- `--env` is required (`production` | a staging env). Prod is routed through the bastion (no local AWS creds needed beyond houston auth).
+- `--env production` is required (staging no longer exists). Prod is routed through the bastion (no local AWS creds needed beyond houston auth).
 - Output is always JSON: `response`, `status_code` (`OK` / `NOT_FOUND` / `INVALID_ARGUMENT` / ...), `latency_ms`, `message`.
 
 ### Request JSON conventions (proto JSON)

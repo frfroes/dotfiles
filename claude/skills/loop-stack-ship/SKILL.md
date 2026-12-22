@@ -26,6 +26,16 @@ keep your own context lean while delegating the heavy build/test/fix work, and y
 pace yourself with `ScheduleWakeup` heartbeats plus background-task notifications so
 the pipeline advances while the user is away.
 
+**Models.** Always the latest model of each family, never an older version:
+
+- **Orchestrator (you):** the latest Opus. If the session runs on anything else, stop and
+  tell the user to switch with `/model` before starting.
+- **Every subagent that writes or fixes code** — build agents, test-fix agents, CI-fix
+  agents, conflict resolvers, review-fix agents — is spawned with `model: "sonnet"`. The
+  alias always resolves to the latest Sonnet. Never pass a pinned model id.
+
+Keep planning, review triage and the final call on each finding with yourself.
+
 ## When this fits (and when it doesn't)
 
 Use it for **2+ independent-ish features**, or even one substantial feature, where
@@ -58,15 +68,16 @@ Different repos, different tooling. Detect rather than assume:
 - **Build/test/lint commands:** read the repo's task runner / `README` / CI workflow files (`.github/workflows`, `Taskfile.yml`, `Makefile`, `package.json` scripts, `mix.exs` aliases, etc.). Note the exact gate commands CI enforces — your local gates must match CI's, or you'll pass locally and fail in CI.
 - **Per-directory gotchas:** some formatters/linters behave differently by where they're run (e.g. a monorepo formatter that skips subdirs unless run from inside them). When a local gate passes but CI fails, suspect this; run the gate the way CI does.
 - **Shared-state test races:** if the test command **resets shared state** (drops/recreates a database, wipes a cache), two suites run at once will clobber each other. Give each parallel agent an **isolated** target — a uniquely-named DB, a test partition, or a container — so parallel test runs don't collide. (A cheap trick: have each worktree agent point its test config at a uniquely-named DB locally, run, then revert that one-line change before committing.)
+- **Stacking tooling:** check whether the `gh-stack` extension is installed (`gh extension list | grep gh-stack`). If it is, prefer `gh stack link` to register the chain as a real GitHub stack (Phase 2). If it isn't, fall back to plain `--base <parent-branch>` chaining.
 - **Review bot:** find how the team requests automated review (a PR comment trigger like `@claude review`, a label, a slash command). If there's none, the review loop degrades gracefully — open the PRs green and report.
 - **PR/CI policies:** watch for org policies such as "migrations and app code can't change in the same PR" (often bypassed with a label) or required status checks. Handle these as they surface (see CI loop).
 - **Commit/PR conventions:** match the repo's commit format and any required trailers; sign PR/issue comments as the user's setup dictates.
 
 ## Phase 1 — Parallel build
 
-Spawn **one background agent per work item**, each in its **own git worktree**
-(isolation prevents parallel file edits from colliding). Branch each off the latest
-base (usually `main`).
+Spawn **one background agent per work item** with `model: "sonnet"`, each in its
+**own git worktree** (isolation prevents parallel file edits from colliding). Branch
+each off the latest base (usually `main`).
 
 Each build agent should: write the code **and** tests, run the static gates
 (format, compile/typecheck, lint) the way CI does, and **commit** — but **not run the
@@ -86,12 +97,34 @@ When the build agents return, serialize (to respect the shared-state test race):
 1. **Test each branch** on an isolated target (dedicated DB / partition). Fix failures — delegate to a focused agent to keep your own context lean. Leave each branch green.
 2. **Push the base feature** and open its PR (base = `main`).
 3. **Stack dependents:** rebase each dependent onto the base feature branch, then open its PR with **base = the parent feature branch** (not `main`). It auto-retargets to `main` when the parent merges.
+4. **Register the stack on GitHub** with `gh stack link` when there are 2+ PRs in a dependency chain — it adds the native stack UI (chain navigation, merge order) that plain base-chaining doesn't give you.
+
+### Using `gh stack link`
+
+Open the PRs yourself first (`gh pr create` with the proper title/body/base), then link
+them bottom-to-top by number:
+
+```bash
+gh stack link 351 352 353          # bottom → top
+gh stack link 7 354                # append PR 354 to existing stack 7
+gh stack link --base develop a b   # non-default base branch
+```
+
+- Arguments are **bottom-to-top stack order**, and may be PR numbers, PR URLs, or branch names.
+- Branch-name arguments get pushed and, if they have no PR yet, a PR is auto-created with the base chained. That skips your title/body — so only pass bare branch names for throwaway stacks; otherwise create PRs first and pass numbers.
+- Re-running with a stack number appends; existing PRs in the stack are never removed. It's idempotent, so re-link after adding a PR to the chain.
+- It **does not** track state locally, so it composes with the manual rebase choreography below — no need to adopt `gh stack init/submit`.
+
+**When it's worth it:** any run producing 2+ chained PRs. **When to skip:** a single PR,
+or PRs that are genuinely independent off `main` (a stack implies merge order that
+doesn't exist).
 
 **Stacked-rebase trap:** if you later amend the base branch (review fixes change its
 SHA), a plain `git rebase <base>` on the dependent will try to replay the *stale* old
 base commit and conflict. Use `git rebase --onto <new-base> <old-base-commit> <branch>`
 to replay only the dependent's own commits onto the new base. Force-push with
-`--force-with-lease`.
+`--force-with-lease`. Re-linking isn't needed after a rebase (the stack tracks PRs,
+not SHAs) — only when a PR joins or leaves the chain.
 
 **Staging trap:** scoped `git add <lib-dir>` silently omits newly-created **test
 files** (they live elsewhere). Stage test paths explicitly, or `git status` and confirm
@@ -119,9 +152,10 @@ Once a PR is green, request review (the detected trigger, e.g. comment `@claude 
 then poll for the bot's review (it's external — no task notification will wake you).
 
 For each review round:
-1. **Triage every finding.** Fix the valid ones. For findings you decline — false positives, or genuine out-of-scope/v1 limitations — reply on the thread with a clear rationale and leave it unresolved for a human to weigh in. **Verify before "fixing" a scary-sounding finding** — a CRITICAL can be a false positive (e.g. a "wrong PK type" claim when the framework sets the type globally). Check the code/config; if the bot is wrong, say so with proof rather than churning.
+1. **Triage every finding.** Fix the valid ones. For findings you decline — false positives, or genuine out-of-scope/v1 limitations — reply on the thread with a clear rationale, then resolve it too (the reply keeps the rationale visible; list declined/deferred threads in the final report so the human can reopen any). **Verify before "fixing" a scary-sounding finding** — a CRITICAL can be a false positive (e.g. a "wrong PK type" claim when the framework sets the type globally). Check the code/config; if the bot is wrong, say so with proof rather than churning.
 2. **Carry analogues across PRs.** If a finding applies to a sibling PR too (they're analogous features), fix it there as well.
-3. **Push fixes**, re-stack dependents if the base changed, **resolve the threads you addressed** (e.g. the GitHub GraphQL `resolveReviewThread` mutation), and **re-request review**.
+3. **Push fixes**, re-stack dependents if the base changed, and **re-request review**.
+4. **Always resolve every thread you addressed**, right after replying on it: fixed (reply with the fix SHA) or declined/deferred (reply with the rationale). Use the GraphQL `resolveReviewThread` mutation on the thread's `PRRT_…` id (find ids via `repository.pullRequest.reviewThreads`). Before reporting a round done, check no thread with your reply is still unresolved.
 
 **Review-loop budget — the stop rule.** After each round, evaluate these in order:
 1. **Approved with no new comments → stop.** A clean approval means done, at *any* round (even round 1). There's no value in re-requesting when there's nothing to act on.
@@ -136,7 +170,7 @@ As later rounds shrink to documented v1 limitations and degenerate-input edges, 
 
 Stop when each PR is green + approved and the review loop has converged (per the budget).
 Give the user a tight final summary: PR links, state (green/approved), merge order
-(base before dependents), the `allow-unsafe`/policy labels applied, and the open threads
+(base before dependents, plus the stack link if you registered one), the `allow-unsafe`/policy labels applied, and the open threads
 you deliberately left for their judgment (with your rationale). Persist the final status
 (e.g. a project memory) so a future session knows where things landed. Then stop.
 

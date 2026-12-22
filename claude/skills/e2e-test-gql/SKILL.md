@@ -1,7 +1,7 @@
 ---
 user-invocable: true
 name: e2e-test-gql
-description: "End-to-end / smoke test the website-builder-backend GraphQL doc-plane against a LOCAL running gql app by POSTing operations with gateway-style identity headers, then verifying the effect against the local dev Postgres. Use when asked to e2e-test, smoke-test, or 'actually call' a GraphQL query/mutation locally, validate a resolver end-to-end, or confirm a schema/resolver change persists correctly. Trigger on phrases like 'e2e test the graphql', 'test the gql endpoint locally', 'drive the GraphQL API', 'call createSite locally', 'verify the mutation against the DB', 'smoke test the subgraph'. For PROD/STAGING gRPC use e2e-test-rpcs instead; this skill is local GraphQL only."
+description: "End-to-end / smoke test the website-builder-backend GraphQL doc-plane against a LOCAL running gql app by POSTing operations with gateway-style identity headers, then verifying the effect against the local dev Postgres. Use when asked to e2e-test, smoke-test, or 'actually call' a GraphQL query/mutation locally, validate a resolver end-to-end, or confirm a schema/resolver change persists correctly. Trigger on phrases like 'e2e test the graphql', 'test the gql endpoint locally', 'drive the GraphQL API', 'call createSite locally', 'verify the mutation against the DB', 'smoke test the subgraph'. For PROD gRPC use e2e-test-rpcs instead; this skill is local GraphQL only."
 ---
 
 # E2E-test the GraphQL doc-plane locally
@@ -111,7 +111,7 @@ Baseline-then-effect is the strongest check: count rows before, assert the delta
   (drop+create+migrate), or `DB "truncate sites cascade"`.
 - **Don't fabricate identity the resolver wouldn't see** — always go through the
   headers, never invent a context the gateway can't actually forward.
-- This skill never touches prod. For prod/staging, switch to `e2e-test-rpcs`.
+- This skill never touches prod. For prod, switch to `e2e-test-rpcs`.
 
 ## Worked example: createSite (verified)
 

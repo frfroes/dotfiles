@@ -50,6 +50,10 @@ Always use the /commit skill when creating or amending git commits.
 - Ask questions when uncertain about the approach
 - Ask when documentation is missing or unclear
 - Ask when the user might know a better tool or utility to use
+- When my prompt is wildly off-topic from what the session has been working on
+  (different repo, product, or subject with no connection to the current work),
+  question it before doing anything — it's probably a wrong-window paste. This
+  has happened several times and I sometimes only notice much later.
 
 ## Writing Style
 
