@@ -13,37 +13,14 @@ import time
 from datetime import datetime
 
 sys.path.insert(0, __file__.rsplit("/", 1)[0])
+from statusline_render import bar, colourise  # noqa: E402
 from usage_credits_lib import CACHE, fetch, write_cache  # noqa: E402
 
 OK_TTL = 600     # seconds to trust a cached response
 FAIL_TTL = 600   # stay quiet this long after a failure instead of retrying every render
-BAR_WIDTH = 5    # cells per bar -- three bars share the statusline, so keep them narrow
-BAR_FULL = "\u2588"
-BAR_EMPTY = "\u2591"
 
 AMBER_AT = 80    # percent at which a limit starts warning
 RED_AT = 100     # percent at which it is spent
-AMBER = "\033[38;5;214m"
-RED = "\033[38;5;196m"
-RESET = "\033[0m"
-
-
-def colourise(text, pct):
-    """Amber from AMBER_AT, red at RED_AT. Uncoloured below that, so the bar stays quiet."""
-    if pct >= RED_AT:
-        return RED + text + RESET
-    if pct >= AMBER_AT:
-        return AMBER + text + RESET
-    return text
-
-
-def bar(pct):
-    """Fixed-width meter. Any non-zero usage lights at least one cell, so 1% isn't rendered as 0."""
-    pct = max(0.0, min(100.0, float(pct)))
-    filled = int(pct / 100 * BAR_WIDTH + 0.5)  # half-up; round() would send 50% to 2/5
-    if pct > 0:
-        filled = max(1, filled)
-    return BAR_FULL * filled + BAR_EMPTY * (BAR_WIDTH - filled)
 
 
 def recently_failed():
@@ -98,7 +75,7 @@ def format_segment(data):
             resets = reset_at(limit.get("resets_at"))
             if resets:
                 item += " \u21bb" + resets
-            parts.append(colourise(item, shown))
+            parts.append(colourise(item, shown, AMBER_AT, RED_AT))
     return " · ".join(parts)
 
 
