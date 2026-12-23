@@ -39,7 +39,7 @@
     ],
     "defaultMode": "auto"
   },
-  "model": "opus[1m]",
+  "model": "opus",
   "hooks": {
     "SessionStart": [
       {
@@ -166,7 +166,8 @@
     "sentry-cli@claude-plugins-official": true,
     "sentry@claude-plugins-official": true,
     "engineer-token-usage@fresha-tools": true,
-    "fresha-artifacts@fresha-tools": true
+    "fresha-artifacts@fresha-tools": true,
+    "humanizer@humanizer": true
   },
   "extraKnownMarketplaces": {
     "fresha-tools": {
@@ -175,6 +176,12 @@
         "repo": "surgeventures/claude-plugin-marketplace"
       },
       "autoUpdate": true
+    },
+    "humanizer": {
+      "source": {
+        "source": "github",
+        "repo": "blader/humanizer"
+      }
     }
   },
   "effortLevel": "medium",

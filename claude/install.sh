@@ -23,9 +23,12 @@ mkdir -p "$CLAUDE_DIR"
 ln -s "$DOTFILES_DIR/CLAUDE.md" "$CLAUDE_DIR/CLAUDE.md"
 
 # Symlink settings.json (permissions, hooks, plugins)
-[ -f "$CLAUDE_DIR/settings.json" ] && rm "$CLAUDE_DIR/settings.json"
-[ -L "$CLAUDE_DIR/settings.json" ] && rm "$CLAUDE_DIR/settings.json"
-ln -s "$DOTFILES_DIR/settings.json" "$CLAUDE_DIR/settings.json"
+if [ -f "$CLAUDE_DIR/settings.json" ] && [ ! -L "$CLAUDE_DIR/settings.json" ]; then
+  echo "⚠️  keeping existing $CLAUDE_DIR/settings.json, merge changes from $DOTFILES_DIR/settings.json by hand"
+else
+  rm -f "$CLAUDE_DIR/settings.json"
+  ln -s "$DOTFILES_DIR/settings.json" "$CLAUDE_DIR/settings.json"
+fi
 
 rm -f "$CLAUDE_DIR/keybindings.json"
 ln -s "$DOTFILES_DIR/keybindings.json" "$CLAUDE_DIR/keybindings.json"
@@ -39,6 +42,11 @@ ln -s "$DOTFILES_DIR/skills" "$CLAUDE_DIR/skills"
 [ -d "$CLAUDE_DIR/agents" ] && rm -rf "$CLAUDE_DIR/agents"
 [ -L "$CLAUDE_DIR/agents" ] && rm "$CLAUDE_DIR/agents"
 ln -s "$DOTFILES_DIR/agents" "$CLAUDE_DIR/agents"
+
+for item in commands my-usage statusline.sh; do
+  rm -rf "$CLAUDE_DIR/$item"
+  ln -s "$DOTFILES_DIR/$item" "$CLAUDE_DIR/$item"
+done
 
 echo "✓ claude symlinks created"
 
